@@ -28,7 +28,9 @@ impl std::fmt::Display for AppError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Io(err) => write!(f, "failed reading input file: {err}"),
-            Self::UnsupportedFormat => write!(f, "unsupported or invalid structured format"),
+            Self::UnsupportedFormat => {
+                write!(f, "unsupported format; expected JSON, YAML, TOML, or XML")
+            }
             Self::Json(err) => write!(f, "failed formatting data: {err}"),
             Self::Xml(err) => write!(f, "failed writing XML: {err}"),
             Self::XmlParse(err) => write!(f, "failed parsing XML: {err}"),
@@ -159,6 +161,9 @@ mod tests {
         let err = format_structured_text("not a structured format")
             .err()
             .expect("plain text should fail");
-        assert_eq!(err.to_string(), "unsupported or invalid structured format");
+        assert_eq!(
+            err.to_string(),
+            "unsupported format; expected JSON, YAML, TOML, or XML"
+        );
     }
 }
